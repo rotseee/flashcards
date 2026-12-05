@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Karteikarten">
+    <title>Karteikarten App</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Karteikarten</h1>
+    <div class="current-set-title">
+        <p id="currentSetName">Wähle ein Karteikarten-Set aus</p>
+    </div>
+</header>
+
+<button
+        type="button"
+        id="sidebarToggleButton"
+        class="sidebar-toggle-button"
+        onclick="toggleSidebar()"
+        aria-label="Menü öffnen"
+>
+    ☰
+</button>
+
+<button
+        type="button"
+        id="themeToggleButton"
+        class="theme-toggle-button"
+        onclick="toggleTheme()"
+        aria-label="Darkmode aktivieren"
+        title="Darkmode aktivieren"
+>
+    🌙
+</button>
+
+<div id="sidebarOverlay" class="sidebar-overlay hidden" onclick="closeSidebar()"></div>
+
+<aside id="sidebar" class="sidebar hidden">
+    <div class="sidebar-header">
+        <h2>Menü</h2>
+        <button
+                type="button"
+                class="modal-close-button"
+                onclick="closeSidebar()"
+                aria-label="Menü schließen"
+        >
+            ×
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <button type="button" onclick="goHomeFromSidebar()">
+            Home
+        </button>
+        <button type="button" onclick="triggerImportSet()">
+            Import Set
+        </button>
+        <button type="button" onclick="showExportSetSelection()">
+            Export Set
+        </button>
+        <button type="button" onclick="exportAllFlashcardSets()">
+            Alle Sets exportieren
+        </button>
+    </nav>
+
+    <input
+            id="importSetFileInput"
+            type="file"
+            accept="application/json,.json"
+            class="hidden"
+            onchange="handleImportSetFile(event)"
+    >
+</aside>
+
+<main>
+    <section class="card" id="setMenuView">
+        <div class="section-header">
+            <h2>Karteikarten-Sets</h2>
+            <button type="button" onclick="createFlashcardSet()">
+                Neues Karteikarten-Set erstellen
+            </button>
+        </div>
+        <div id="setList" class="set-grid"></div>
+    </section>
+
+    <div id="flashcardAppView" class="hidden">
+        <section class="card form-card">
+            <h2>Neue Karteikarte</h2>
+
+            <label for="questionInput">Frage</label>
+            <textarea id="questionInput" placeholder="Gib hier die Frage ein"></textarea>
+
+            <div class="answer-mode-header">
+                <label id="answerModeLabel" for="answerInput">Antwort</label>
+                <button
+                        type="button"
+                        id="cardTypeToggleButton"
+                        class="secondary small-button"
+                        onclick="toggleCreateCardType(this)"
+                >
+                    Zu Multiple Choice wechseln
+                </button>
+            </div>
+
+            <div id="textAnswerArea">
+                <textarea id="answerInput" placeholder="Gib hier die Antwort ein"></textarea>
+            </div>
+
+            <div id="multipleChoiceArea" class="hidden">
+                <div id="multipleChoiceOptions"></div>
+                <button
+                        type="button"
+                        class="secondary"
+                        onclick="addMultipleChoiceOption()"
+                >
+                    Antwortmöglichkeit hinzufügen
+                </button>
+            </div>
+
+            <button type="button" onclick="createFlashcard()">Karteikarte speichern</button>
+        </section>
+
+        <section class="card">
+            <div class="section-header">
+                <h2>Meine Karteikarten</h2>
+                <div class="button-row no-margin">
+                    <button
+                            type="button"
+                            class="weighted-quiz-button"
+                            onclick="startWeightedSetQuiz()"
+                    >
+                        Gewichtet abfragen
+                    </button>
+                    <button type="button" class="danger" onclick="deleteAllFlashcards()">
+                        Alle Karten löschen
+                    </button>
+                </div>
+            </div>
+
+            <div class="folder-grid">
+                <div class="folder">
+                    <div class="folder-header">
+                        <div>
+                            <h3>Unbearbeitet</h3>
+                            <span id="unratedCount" class="folder-count">0 Karten</span>
+                        </div>
+                        <button type="button" onclick="startFolderQuiz('UNRATED')">Abfragen</button>
+                    </div>
+                    <div id="unratedList"></div>
+                </div>
+
+                <div class="folder">
+                    <div class="folder-header">
+                        <div>
+                            <h3>Gewusst</h3>
+                            <span id="knownCount" class="folder-count">0 Karten</span>
+                        </div>
+                        <button type="button" onclick="startFolderQuiz('KNOWN')">Abfragen</button>
+                    </div>
+                    <div id="knownList"></div>
+                </div>
+
+                <div class="folder">
+                    <div class="folder-header">
+                        <div>
+                            <h3>Teilweise gewusst</h3>
+                            <span id="partlyKnownCount" class="folder-count">0 Karten</span>
+                        </div>
+                        <button type="button" onclick="startFolderQuiz('PARTLY_KNOWN')">Abfragen</button>
+                    </div>
+                    <div id="partlyKnownList"></div>
+                </div>
+
+                <div class="folder">
+                    <div class="folder-header">
+                        <div>
+                            <h3>Nicht gewusst</h3>
+                            <span id="unknownCount" class="folder-count">0 Karten</span>
+                        </div>
+                        <button type="button" onclick="startFolderQuiz('UNKNOWN')">Abfragen</button>
+                    </div>
+                    <div id="unknownList"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="quizSection">
+            <h2 id="quizTitle">Abfrage</h2>
+            <div id="quizArea"></div>
+
+            <div class="button-row">
+                <button type="button" onclick="showAnswer()">Antwort anzeigen</button>
+                <button type="button" class="secondary" onclick="stopQuiz()">Abfrage beenden</button>
+            </div>
+
+            <div class="button-row rating-buttons">
+                <button type="button" class="known" onclick="rateCurrentCard('known')">Gewusst</button>
+                <button type="button" class="partly" onclick="rateCurrentCard('partly')">Teilweise</button>
+                <button type="button" class="unknown" onclick="rateCurrentCard('unknown')">Nicht gewusst</button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Titel</h2>
+            <button type="button" class="modal-close-button" onclick="closeModal()">
+                ×
+            </button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalActions" class="modal-actions"></div>
+    </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/state.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/sets.js"></script>
+<script src="js/flashcards.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
