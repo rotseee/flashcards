@@ -120,14 +120,9 @@ function renderCurrentQuizCard() {
         return;
     }
 
-    const answerHtml = answerVisible
-        ? `
-            <div class="quiz-answer">
-                <strong>Antwort:</strong>
-                ${renderQuizAnswer(currentCard)}
-            </div>
-        `
-        : '<p class="quiz-hint">Tippe auf „Antwort anzeigen“, um die Lösung zu sehen.</p>';
+    const answerHtml = currentCard.type === 'MULTIPLE_CHOICE'
+        ? renderQuizOptions(currentCard, answerVisible)
+        : renderTextQuizAnswer(currentCard, answerVisible);
 
     quizArea.innerHTML = `
         <p class="quiz-progress">
@@ -141,25 +136,50 @@ function renderCurrentQuizCard() {
     `;
 }
 
-function renderQuizAnswer(card) {
-    if (card.type === 'MULTIPLE_CHOICE') {
-        const optionsHtml = card.options
-            .map(option => `
-                <li class="${option.correct ? 'correct-option' : ''}">
-                    ${escapeHtml(option.text)}
-                    ${option.correct ? '<span> richtig</span>' : ''}
-                </li>
-            `)
-            .join('');
-
-        return `
-            <ul class="multiple-choice-preview">
-                ${optionsHtml}
-            </ul>
-        `;
+function renderTextQuizAnswer(card, revealSolution) {
+    if (!revealSolution) {
+        return '<p class="quiz-hint">Tippe auf „Antwort anzeigen“, um die Lösung zu sehen.</p>';
     }
 
-    return `<p>${escapeHtml(card.answer)}</p>`;
+    return `
+        <div class="quiz-answer">
+            <strong>Antwort:</strong>
+            <p>${escapeHtml(card.answer)}</p>
+        </div>
+    `;
+}
+
+function renderQuizOptions(card, revealSolution) {
+    const optionsHtml = card.options
+        .map(option => {
+            let stateClass = '';
+
+            if (revealSolution) {
+                stateClass = option.correct ? 'quiz-option-correct' : 'quiz-option-dimmed';
+            }
+
+            return `
+                <li class="quiz-option ${stateClass}">
+                    <span>${escapeHtml(option.text)}</span>
+                    ${revealSolution && option.correct ? '<span class="quiz-option-badge">✓ richtig</span>' : ''}
+                </li>
+            `;
+        })
+        .join('');
+
+    const hintHtml = revealSolution
+        ? ''
+        : '<p class="quiz-hint">Überlege dir die richtige(n) Antwort(en) und tippe dann auf „Antwort anzeigen“.</p>';
+
+    return `
+        <div class="quiz-answer">
+            <strong>Antwortmöglichkeiten:</strong>
+            <ul class="quiz-options">
+                ${optionsHtml}
+            </ul>
+            ${hintHtml}
+        </div>
+    `;
 }
 
 function showAnswer() {

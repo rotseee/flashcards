@@ -984,3 +984,60 @@ body.dark-mode .weighted-quiz-button:hover {
 .hidden {
     display: none !important;
 }
+
+/* =========================================================
+   16. Multiple Choice im Abfragemodus
+   ========================================================= */
+
+.quiz-options {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.quiz-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid #c7d2fe;
+    border-radius: 12px;
+    background: white;
+    white-space: pre-wrap;
+    transition: 0.2s;
+}
+
+.quiz-option-correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: 700;
+}
+
+.quiz-option-dimmed {
+    opacity: 0.5;
+}
+
+.quiz-option-badge {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #16a34a;
+}
+
+body.dark-mode .quiz-option {
+    background: #1f2937;
+    border-color: #4b5563;
+}
+
+body.dark-mode .quiz-option-correct {
+    background: rgba(22, 163, 74, 0.2);
+    border-color: #22c55e;
+    color: #bbf7d0;
+}
+
+body.dark-mode .quiz-option-badge {
+    color: #22c55e;
+}
