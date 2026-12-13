@@ -1,6 +1,5 @@
 const CODE_FENCE = '`'.repeat(3);
 
-/* primary: true = immer sichtbar, alle anderen liegen hinter dem ⋯-Button */
 const MARKDOWN_TOOLBAR_ACTIONS = {
     bold: { labelHtml: '<strong>B</strong>', title: 'Fett', type: 'wrap', marker: '**', placeholder: 'fetter Text', primary: true },
     italic: { labelHtml: '<em>I</em>', title: 'Kursiv', type: 'wrap', marker: '*', placeholder: 'kursiver Text', primary: true },
@@ -13,8 +12,6 @@ const MARKDOWN_TOOLBAR_ACTIONS = {
     quote: { labelHtml: '❝', title: 'Zitat', type: 'line', prefix: '> ', pattern: /^>\s?/ },
     codeBlock: { labelHtml: '{ }', title: 'Codeblock', type: 'block', before: CODE_FENCE + '\n', after: '\n' + CODE_FENCE, placeholder: 'Code' }
 };
-
-/* ---------- Toolbar ---------- */
 
 function renderMarkdownToolbarButton(textareaId, action, config) {
     return `
@@ -71,8 +68,6 @@ function initializeMarkdownToolbars() {
     });
 }
 
-/* ---------- Toolbar-Aktionen (mit An/Aus-Umschalten) ---------- */
-
 function applyMarkdownAction(textareaId, action) {
     const textarea = document.getElementById(textareaId);
     const config = MARKDOWN_TOOLBAR_ACTIONS[action];
@@ -94,7 +89,6 @@ function replaceTextareaRange(textarea, rangeStart, rangeEnd, replacement, selec
     textarea.setSelectionRange(selectFrom, selectTo);
 }
 
-/* Zählt gleiche Zeichen ab position; step -1 = nach links, +1 = nach rechts */
 function countCharRun(text, position, char, step) {
     let count = 0;
     let index = step < 0 ? position - 1 : position;
@@ -105,11 +99,6 @@ function countCharRun(text, position, char, step) {
     return count;
 }
 
-/*
- * Einzelzeichen-Marker (*, `): aktiv bei ungerader Anzahl,
- * damit *kursiv* nicht mit **fett** verwechselt wird (***beides*** = beides aktiv).
- * Doppel-Marker (**, ++, ~~): aktiv ab zwei Zeichen.
- */
 function isMarkerRunActive(runLength, markerLength) {
     if (markerLength === 1) {
         return runLength % 2 === 1;
@@ -124,7 +113,6 @@ function toggleWrapFormatting(textarea, config) {
     const markerLength = marker.length;
     const selected = value.slice(start, end);
 
-    // Fall 1: Marker stehen direkt um die Auswahl (z. B. nach dem Einfügen des Platzhalters)
     const runBefore = countCharRun(value, start, markerChar, -1);
     const runAfter = countCharRun(value, end, markerChar, 1);
     if (isMarkerRunActive(runBefore, markerLength) && isMarkerRunActive(runAfter, markerLength)) {
@@ -140,7 +128,6 @@ function toggleWrapFormatting(textarea, config) {
         return;
     }
 
-    // Fall 2: Die Auswahl enthält die Marker selbst (z. B. "**Text**" markiert)
     const leadingRun = countCharRun(selected, 0, markerChar, 1);
     const trailingRun = countCharRun(selected, selected.length, markerChar, -1);
     if (
@@ -153,7 +140,6 @@ function toggleWrapFormatting(textarea, config) {
         return;
     }
 
-    // Fall 3: Formatierung hinzufügen
     const inner = selected || config.placeholder;
     replaceTextareaRange(
         textarea,
@@ -221,8 +207,6 @@ function toggleLineFormatting(textarea, config) {
     const cursor = lineStart + replacement.length;
     replaceTextareaRange(textarea, lineStart, lineEnd, replacement, cursor, cursor);
 }
-
-/* ---------- Rendering ---------- */
 
 function isCodeFenceLine(line) {
     return /^`{3}/.test(line.trim());
@@ -318,7 +302,6 @@ function renderMarkdownInline(text) {
         );
 }
 
-/* Für Listenzeilen, Suche und Sortierung */
 function stripMarkdown(text) {
     return String(text ?? '')
         .replace(/`{3}/g, '')

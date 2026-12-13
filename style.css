@@ -1052,7 +1052,6 @@ body.dark-mode .weighted-quiz-button:hover {
     }
 }
 
-/* Hover-Effekte auf Touch-Geräten deaktivieren (sonst "klebt" der Hover-Zustand) */
 @media (hover: none) {
     button:hover,
     .set-card:hover {
