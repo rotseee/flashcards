@@ -1158,11 +1158,6 @@ body.dark-mode .quiz-option-badge {
     font-weight: 600;
 }
 
-.md-toolbar-button:hover {
-    background: #e0e7ff;
-    transform: none;
-}
-
 .md-content > :first-child {
     margin-top: 0;
 }
@@ -1242,10 +1237,6 @@ body.dark-mode .md-toolbar-button {
     color: #f9fafb;
 }
 
-body.dark-mode .md-toolbar-button:hover {
-    background: #1e1b4b;
-}
-
 body.dark-mode .md-inline-code {
     background: #374151;
 }
@@ -1269,10 +1260,6 @@ body.dark-mode .md-code-block {
     line-height: 1;
 }
 
-.md-toolbar-expanded .md-toolbar-more {
-    background: #e0e7ff;
-}
-
 .md-toolbar-extra {
     display: none;
     flex-basis: 100%;
@@ -1287,10 +1274,37 @@ body.dark-mode .md-code-block {
     display: flex;
 }
 
-body.dark-mode .md-toolbar-expanded .md-toolbar-more {
-    background: #1e1b4b;
-}
-
 body.dark-mode .md-toolbar-extra {
     border-top-color: #374151;
+}
+
+.md-toolbar-button:hover {
+    background: transparent;
+    transform: none;
+}
+
+@media (hover: hover) {
+    .md-toolbar-button:hover {
+        background: #e0e7ff;
+    }
+
+    body.dark-mode .md-toolbar-button:hover {
+        background: #1e1b4b;
+    }
+}
+
+.md-toolbar-button:active {
+    background: #c7d2fe;
+}
+
+body.dark-mode .md-toolbar-button:active {
+    background: #312e81;
+}
+
+.md-toolbar-expanded .md-toolbar-more {
+    background: #e0e7ff;
+}
+
+body.dark-mode .md-toolbar-expanded .md-toolbar-more {
+    background: #1e1b4b;
 }
