@@ -1259,3 +1259,39 @@ body.dark-mode .md-content blockquote {
 body.dark-mode .md-code-block {
     background: #0b1120;
 }
+
+.md-toolbar {
+    align-items: center;
+}
+
+.md-toolbar-more {
+    margin-left: auto;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.md-toolbar-expanded .md-toolbar-more {
+    background: #e0e7ff;
+}
+
+.md-toolbar-extra {
+    display: none;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.md-toolbar-expanded .md-toolbar-extra {
+    display: flex;
+}
+
+body.dark-mode .md-toolbar-expanded .md-toolbar-more {
+    background: #1e1b4b;
+}
+
+body.dark-mode .md-toolbar-extra {
+    border-top-color: #374151;
+}
