@@ -94,35 +94,38 @@ async function createFlashcard() {
 }
 
 function renderFlashcards() {
+    const searchTerm = normalizeSearchText(flashcardSearchTerm);
+    const isSearching = Boolean(searchTerm);
+    const matchingCards = flashcards.filter(card => matchesFlashcardSearch(card, searchTerm));
     Object.keys(STATUS_CONFIG).forEach(status => {
-        const cards = flashcards.filter(card => card.status === status);
+        const totalInFolder = flashcards.filter(card => card.status === status).length;
+        const cards = matchingCards.filter(card => card.status === status);
         const sortedCards = sortCards(cards, folderSortModes[status]);
         const container = document.getElementById(STATUS_CONFIG[status].listId);
-
-        renderFlashcardGroup(container, sortedCards, status);
-        updateFolderCount(status, cards.length);
+        renderFlashcardGroup(container, sortedCards, status, isSearching);
+        updateFolderCount(status, cards.length, isSearching ? totalInFolder : null);
     });
+    updateFlashcardSearchSummary(isSearching, matchingCards.length);
 }
 
-function renderFlashcardGroup(container, cards, status) {
+function renderFlashcardGroup(container, cards, status, isSearching = false) {
     container.innerHTML = '';
     renderFolderControls(container, status);
-
     if (cards.length === 0) {
+        const emptyText = isSearching
+            ? 'Keine Treffer in diesem Ordner.'
+            : 'Keine Karteikarten in diesem Ordner.';
         container.insertAdjacentHTML(
             'beforeend',
-            '<p class="folder-empty">Keine Karteikarten in diesem Ordner.</p>'
+            `<p class="folder-empty">${emptyText}</p>`
         );
         return;
     }
-
     const visibleCount = folderVisibleCounts[status];
     const visibleCards = cards.slice(0, visibleCount);
-
     visibleCards.forEach(card => {
         const item = document.createElement('div');
         item.className = 'question-list-item';
-
         item.innerHTML = `
             <button type="button" class="question-row" onclick="toggleFlashcardDetails('${card.id}')">
                 <span>${escapeHtml(card.question)}</span>
@@ -141,10 +144,8 @@ function renderFlashcardGroup(container, cards, status) {
                 </div>
             </div>
         `;
-
         container.appendChild(item);
     });
-
     if (visibleCount < cards.length) {
         const loadMoreButton = document.createElement('button');
         loadMoreButton.type = 'button';
@@ -240,13 +241,15 @@ function sortCards(cards, sortMode) {
     }
 }
 
-function updateFolderCount(status, count) {
+function updateFolderCount(status, count, totalCount = null) {
     const countElement = document.getElementById(STATUS_CONFIG[status].countId);
-
     if (!countElement) {
         return;
     }
-
+    if (totalCount !== null) {
+        countElement.textContent = `${count} von ${totalCount === 1 ? '1 Karte' : `${totalCount} Karten`}`;
+        return;
+    }
     countElement.textContent = count === 1 ? '1 Karte' : `${count} Karten`;
 }
 
@@ -467,5 +470,49 @@ async function deleteAllFlashcards() {
             'Fehler',
             'Beim Löschen aller Karteikarten ist ein Fehler aufgetreten.'
         );
+    }
+}
+
+function changeFlashcardSearch(value) {
+    flashcardSearchTerm = value;
+    Object.keys(folderVisibleCounts).forEach(status => {
+        folderVisibleCounts[status] = FOLDER_PAGE_SIZE;
+    });
+    renderFlashcards();
+}
+
+function normalizeSearchText(text) {
+    return String(text ?? '').trim().toLocaleLowerCase('de');
+}
+
+function matchesFlashcardSearch(card, normalizedSearchTerm) {
+    if (!normalizedSearchTerm) {
+        return true;
+    }
+    return normalizeSearchText(card.question).includes(normalizedSearchTerm);
+}
+
+function updateFlashcardSearchSummary(isSearching, matchCount) {
+    const summary = document.getElementById('flashcardSearchSummary');
+    if (!summary) {
+        return;
+    }
+    if (!isSearching) {
+        summary.classList.add('hidden');
+        summary.textContent = '';
+        return;
+    }
+    const term = flashcardSearchTerm.trim();
+    summary.textContent = matchCount === 0
+        ? `Keine Karten gefunden für „${term}“.`
+        : `${matchCount === 1 ? '1 Treffer' : `${matchCount} Treffer`} für „${term}“`;
+    summary.classList.remove('hidden');
+}
+
+function resetFlashcardSearch() {
+    flashcardSearchTerm = '';
+    const searchInput = document.getElementById('flashcardSearchInput');
+    if (searchInput) {
+        searchInput.value = '';
     }
 }

@@ -148,6 +148,19 @@
                 </div>
             </div>
 
+            <div class="flashcard-search">
+                <label for="flashcardSearchInput">Karten durchsuchen</label>
+                <input
+                        id="flashcardSearchInput"
+                        type="search"
+                        class="search-input"
+                        placeholder="Nach Frage suchen …"
+                        autocomplete="off"
+                        oninput="changeFlashcardSearch(this.value)"
+                >
+                <p id="flashcardSearchSummary" class="search-summary hidden"></p>
+            </div>
+
             <div class="folder-grid">
                 <div class="folder">
                     <div class="folder-header">

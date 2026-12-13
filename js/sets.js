@@ -104,7 +104,6 @@ async function createFlashcardSet() {
 
 async function openFlashcardSet(setId) {
     currentSet = flashcardSets.find(set => set.id === setId);
-
     if (!currentSet) {
         await showInfoModal(
             'Fehler',
@@ -112,13 +111,11 @@ async function openFlashcardSet(setId) {
         );
         return;
     }
-
     localStorage.setItem(CURRENT_SET_STORAGE_KEY, setId);
-
+    resetFlashcardSearch();
     document.getElementById('setMenuView').classList.add('hidden');
     document.getElementById('flashcardAppView').classList.remove('hidden');
     document.getElementById('currentSetName').textContent = currentSet.name;
-
     await loadFlashcards();
 }
 

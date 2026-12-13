@@ -434,6 +434,62 @@ button:hover {
     margin-top: 8px;
 }
 
+.flashcard-search {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.flashcard-search label {
+    margin: 0;
+}
+
+.search-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    background: white;
+    color: #1f2937;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.search-summary {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+body.dark-mode .search-input {
+    background: #111827;
+    color: #f9fafb;
+    border-color: #4b5563;
+}
+
+body.dark-mode .search-input::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode .search-input:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
+}
+
+body.dark-mode .search-summary {
+    color: #9ca3af;
+}
+
 /* =========================================================
    8. Karteikarten-Liste
    ========================================================= */

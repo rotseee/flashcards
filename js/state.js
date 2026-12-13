@@ -13,6 +13,7 @@ let currentCard = null;
 let currentQuizCards = [];
 let currentQuizIndex = 0;
 let answerVisible = false;
+let flashcardSearchTerm = '';
 let activeModalResolver = null;
 
 const STATUS_CONFIG = {
