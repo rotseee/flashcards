@@ -155,6 +155,108 @@ function confirmEditFlashcardModal() {
     });
 }
 
+function showEditMultipleChoiceModal(card) {
+    return new Promise(resolve => {
+        activeModalResolver = resolve;
+        openModal({
+            title: 'Multiple-Choice-Karte bearbeiten',
+            bodyHtml: `
+                <label for="editQuestionInput">Frage</label>
+                <textarea id="editQuestionInput">${escapeHtml(card.question)}</textarea>
+                <div>
+                    <label>Antwortmöglichkeiten</label>
+                    <p class="modal-hint">Häkchen setzen = richtige Antwort</p>
+                </div>
+                <div id="editMultipleChoiceOptions"></div>
+                <button
+                    type="button"
+                    class="secondary modal-add-option-button"
+                    onclick="addEditMultipleChoiceOption()"
+                >
+                    Antwortmöglichkeit hinzufügen
+                </button>
+                <p id="editValidationMessage" class="modal-validation-message hidden"></p>
+            `,
+            actions: `
+                <button type="button" class="secondary" onclick="closeModal(null)">
+                    Abbrechen
+                </button>
+                <button type="button" onclick="confirmEditMultipleChoiceModal()">
+                    Speichern
+                </button>
+            `
+        });
+        const options = Array.isArray(card.options) ? card.options : [];
+        options.forEach(option => addEditMultipleChoiceOption(option.text, option.correct));
+        for (let index = options.length; index < 2; index++) {
+            addEditMultipleChoiceOption();
+        }
+    });
+}
+
+function addEditMultipleChoiceOption(text = '', correct = false) {
+    const container = document.getElementById('editMultipleChoiceOptions');
+    if (!container) {
+        return;
+    }
+    const row = document.createElement('div');
+    row.className = 'multiple-choice-option';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'multiple-choice-checkbox';
+    checkbox.checked = Boolean(correct);
+    checkbox.setAttribute('aria-label', 'Als richtige Antwort markieren');
+
+    const textInput = document.createElement('input');
+    textInput.type = 'text';
+    textInput.placeholder = 'Antwortmöglichkeit';
+    textInput.value = text ?? '';
+
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'danger small-button';
+    removeButton.textContent = 'Entfernen';
+    removeButton.addEventListener('click', () => row.remove());
+
+    row.append(checkbox, textInput, removeButton);
+    container.appendChild(row);
+}
+
+function confirmEditMultipleChoiceModal() {
+    const questionInput = document.getElementById('editQuestionInput');
+    const validationMessage = document.getElementById('editValidationMessage');
+    const question = questionInput.value.trim();
+    const options = Array.from(
+        document.querySelectorAll('#editMultipleChoiceOptions .multiple-choice-option')
+    )
+        .map(row => ({
+            text: row.querySelector('input[type="text"]').value.trim(),
+            correct: row.querySelector('input[type="checkbox"]').checked
+        }))
+        .filter(option => option.text);
+
+    let errorMessage = '';
+    if (!question) {
+        errorMessage = 'Bitte eine Frage eingeben.';
+    } else if (options.length < 2) {
+        errorMessage = 'Bitte mindestens zwei Antwortmöglichkeiten angeben.';
+    } else if (!options.some(option => option.correct)) {
+        errorMessage = 'Bitte mindestens eine Antwortmöglichkeit als richtig markieren.';
+    }
+
+    questionInput.classList.toggle('input-error', !question);
+    if (errorMessage) {
+        validationMessage.textContent = errorMessage;
+        validationMessage.classList.remove('hidden');
+        return;
+    }
+    closeModal({
+        question,
+        options
+    });
+}
+
 function showSetFormModal(title,
                           initialName = '',
                           initialColor = '#4f46e5',

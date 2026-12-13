@@ -336,14 +336,12 @@ function removeMultipleChoiceOption(optionId) {
 }
 
 function collectMultipleChoiceOptions() {
-    const optionElements = document.querySelectorAll('.multiple-choice-option');
-
+    const optionElements = document.querySelectorAll('#multipleChoiceOptions .multiple-choice-option');
     return Array.from(optionElements)
         .map(optionElement => {
             const optionId = optionElement.dataset.optionId;
             const textInput = document.getElementById(`${optionId}-text`);
             const correctInput = document.getElementById(`${optionId}-correct`);
-
             return {
                 text: textInput.value.trim(),
                 correct: correctInput.checked
@@ -373,22 +371,29 @@ function resetCreateFlashcardForm() {
 
 async function editFlashcard(id) {
     const card = flashcards.find(card => card.id === id);
-
     if (!card) {
         return;
     }
-
-    const updatedCard = await showEditFlashcardModal(card);
-
+    const isMultipleChoice = card.type === 'MULTIPLE_CHOICE';
+    const updatedCard = isMultipleChoice
+        ? await showEditMultipleChoiceModal(card)
+        : await showEditFlashcardModal(card);
     if (!updatedCard) {
         return;
     }
-
-    try {
-        await FlashcardStore.updateFlashcard(currentSet.id, id, {
+    const updateData = isMultipleChoice
+        ? {
+            question: updatedCard.question,
+            answer: null,
+            type: 'MULTIPLE_CHOICE',
+            options: updatedCard.options
+        }
+        : {
             question: updatedCard.question,
             answer: updatedCard.answer
-        });
+        };
+    try {
+        await FlashcardStore.updateFlashcard(currentSet.id, id, updateData);
         await loadFlashcards();
     } catch (error) {
         console.error(error);

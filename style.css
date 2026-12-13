@@ -654,6 +654,34 @@ input[type="color"] {
     font-weight: 600;
 }
 
+.modal-body .multiple-choice-checkbox {
+    width: 20px;
+}
+
+.modal-body .multiple-choice-option {
+    margin-bottom: 0;
+}
+
+#editMultipleChoiceOptions {
+    display: grid;
+    gap: 10px;
+}
+
+.modal-add-option-button {
+    justify-self: start;
+    margin-top: 0;
+}
+
+.modal-hint {
+    margin: 4px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+body.dark-mode .modal-hint {
+    color: #9ca3af;
+}
+
 /* =========================================================
    11. Sidebar
    ========================================================= */
