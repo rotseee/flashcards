@@ -99,7 +99,10 @@
             <h2>Neue Karteikarte</h2>
 
             <label for="questionInput">Frage</label>
-            <textarea id="questionInput" placeholder="Gib hier die Frage ein"></textarea>
+            <div class="md-editor">
+                <div data-markdown-toolbar="questionInput"></div>
+                <textarea id="questionInput" placeholder="Gib hier die Frage ein"></textarea>
+            </div>
 
             <div class="answer-mode-header">
                 <label id="answerModeLabel" for="answerInput">Antwort</label>
@@ -114,7 +117,10 @@
             </div>
 
             <div id="textAnswerArea">
-                <textarea id="answerInput" placeholder="Gib hier die Antwort ein"></textarea>
+                <div class="md-editor">
+                    <div data-markdown-toolbar="answerInput"></div>
+                    <textarea id="answerInput" placeholder="Gib hier die Antwort ein"></textarea>
+                </div>
             </div>
 
             <div id="multipleChoiceArea" class="hidden">
@@ -242,6 +248,7 @@
 <script src="js/storage.js"></script>
 <script src="js/state.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/markdown.js"></script>
 <script src="js/modal.js"></script>
 <script src="js/sets.js"></script>
 <script src="js/flashcards.js"></script>

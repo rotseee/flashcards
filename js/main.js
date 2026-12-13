@@ -38,6 +38,7 @@ async function initializeApp() {
     FlashcardStore.requestPersistentStorage();
     initializeModalEvents();
     initializeTheme();
+    initializeMarkdownToolbars();
     await loadFlashcardSets();
     await restoreLastOpenedSet();
 }

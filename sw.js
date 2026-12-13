@@ -8,6 +8,7 @@ const APP_SHELL = [
     './js/storage.js',
     './js/state.js',
     './js/utils.js',
+    './js/markdown.js',
     './js/modal.js',
     './js/sets.js',
     './js/flashcards.js',
@@ -20,6 +21,7 @@ const APP_SHELL = [
     './icons/icon-512-maskable.png',
     './icons/apple-touch-icon.png'
 ];
+
 
 self.addEventListener('install', event => {
     event.waitUntil(

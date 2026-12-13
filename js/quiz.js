@@ -114,24 +114,19 @@ function pickWeightedStatus(groupedCards) {
 
 function renderCurrentQuizCard() {
     const quizArea = document.getElementById('quizArea');
-
     if (!currentCard) {
         quizArea.innerHTML = '<p>Keine Karteikarte aktiv.</p>';
         return;
     }
-
     const answerHtml = currentCard.type === 'MULTIPLE_CHOICE'
         ? renderQuizOptions(currentCard, answerVisible)
         : renderTextQuizAnswer(currentCard, answerVisible);
-
     quizArea.innerHTML = `
         <p class="quiz-progress">
             Karte ${currentQuizIndex + 1} von ${currentQuizCards.length}
         </p>
         <strong>Frage:</strong>
-        <div class="quiz-question">
-            ${escapeHtml(currentCard.question)}
-        </div>
+        <div class="quiz-question">${renderMarkdown(currentCard.question)}</div>
         ${answerHtml}
     `;
 }
@@ -140,11 +135,10 @@ function renderTextQuizAnswer(card, revealSolution) {
     if (!revealSolution) {
         return '<p class="quiz-hint">Tippe auf „Antwort anzeigen“, um die Lösung zu sehen.</p>';
     }
-
     return `
         <div class="quiz-answer">
             <strong>Antwort:</strong>
-            <p>${escapeHtml(card.answer)}</p>
+            ${renderMarkdown(card.answer)}
         </div>
     `;
 }

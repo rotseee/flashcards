@@ -108,16 +108,19 @@ function confirmTextInputModal() {
 function showEditFlashcardModal(card) {
     return new Promise(resolve => {
         activeModalResolver = resolve;
-
         openModal({
             title: 'Karteikarte bearbeiten',
             bodyHtml: `
                 <label for="editQuestionInput">Frage</label>
-                <textarea id="editQuestionInput">${escapeHtml(card.question)}</textarea>
-
+                <div class="md-editor">
+                    ${renderMarkdownToolbar('editQuestionInput')}
+                    <textarea id="editQuestionInput">${escapeHtml(card.question)}</textarea>
+                </div>
                 <label for="editAnswerInput">Antwort</label>
-                <textarea id="editAnswerInput">${escapeHtml(card.answer)}</textarea>
-
+                <div class="md-editor">
+                    ${renderMarkdownToolbar('editAnswerInput')}
+                    <textarea id="editAnswerInput">${escapeHtml(card.answer)}</textarea>
+                </div>
                 <p id="editValidationMessage" class="modal-validation-message hidden">
                     Frage und Antwort dürfen nicht leer sein.
                 </p>
@@ -133,6 +136,7 @@ function showEditFlashcardModal(card) {
         });
     });
 }
+
 
 function confirmEditFlashcardModal() {
     const questionInput = document.getElementById('editQuestionInput');
@@ -162,7 +166,10 @@ function showEditMultipleChoiceModal(card) {
             title: 'Multiple-Choice-Karte bearbeiten',
             bodyHtml: `
                 <label for="editQuestionInput">Frage</label>
-                <textarea id="editQuestionInput">${escapeHtml(card.question)}</textarea>
+                <div class="md-editor">
+                    ${renderMarkdownToolbar('editQuestionInput')}
+                    <textarea id="editQuestionInput">${escapeHtml(card.question)}</textarea>
+                </div>
                 <div>
                     <label>Antwortmöglichkeiten</label>
                     <p class="modal-hint">Häkchen setzen = richtige Antwort</p>
@@ -193,6 +200,7 @@ function showEditMultipleChoiceModal(card) {
         }
     });
 }
+
 
 function addEditMultipleChoiceOption(text = '', correct = false) {
     const container = document.getElementById('editMultipleChoiceOptions');

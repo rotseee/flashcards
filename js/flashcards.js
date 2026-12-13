@@ -126,12 +126,16 @@ function renderFlashcardGroup(container, cards, status, isSearching = false) {
     visibleCards.forEach(card => {
         const item = document.createElement('div');
         item.className = 'question-list-item';
+        const formattedQuestionHtml = hasMarkdownFormatting(card.question)
+            ? `<strong>Frage:</strong>${renderMarkdown(card.question)}`
+            : '';
         item.innerHTML = `
             <button type="button" class="question-row" onclick="toggleFlashcardDetails('${card.id}')">
-                <span>${escapeHtml(card.question)}</span>
+                <span>${escapeHtml(stripMarkdown(card.question))}</span>
                 <span class="question-row-icon">▾</span>
             </button>
             <div id="details-${card.id}" class="flashcard-details hidden">
+                ${formattedQuestionHtml}
                 ${renderFlashcardAnswerPreview(card)}
                 <small>Status: ${getStatusLabel(card.status)}</small>
                 <div class="flashcard-actions">
@@ -156,6 +160,7 @@ function renderFlashcardGroup(container, cards, status, isSearching = false) {
     }
 }
 
+
 function renderFlashcardAnswerPreview(card) {
     if (card.type === 'MULTIPLE_CHOICE') {
         const optionsHtml = card.options
@@ -166,7 +171,6 @@ function renderFlashcardAnswerPreview(card) {
                 </li>
             `)
             .join('');
-
         return `
             <strong>Antwortmöglichkeiten:</strong>
             <ul class="multiple-choice-preview">
@@ -174,12 +178,12 @@ function renderFlashcardAnswerPreview(card) {
             </ul>
         `;
     }
-
     return `
         <strong>Antwort:</strong>
-        <p>${escapeHtml(card.answer)}</p>
+        ${renderMarkdown(card.answer)}
     `;
 }
+
 
 function renderFolderControls(container, status) {
     const controls = document.createElement('div');
@@ -223,22 +227,28 @@ function showMoreCardsInFolder(status) {
 
 function sortCards(cards, sortMode) {
     const cardsCopy = [...cards];
-
     switch (sortMode) {
         case 'oldest':
             return cardsCopy;
         case 'questionAsc':
             return cardsCopy.sort((firstCard, secondCard) =>
-                firstCard.question.localeCompare(secondCard.question, 'de')
+                stripMarkdown(firstCard.question).localeCompare(stripMarkdown(secondCard.question), 'de')
             );
         case 'questionDesc':
             return cardsCopy.sort((firstCard, secondCard) =>
-                secondCard.question.localeCompare(firstCard.question, 'de')
+                stripMarkdown(secondCard.question).localeCompare(stripMarkdown(firstCard.question), 'de')
             );
         case 'newest':
         default:
             return cardsCopy.reverse();
     }
+}
+
+function matchesFlashcardSearch(card, normalizedSearchTerm) {
+    if (!normalizedSearchTerm) {
+        return true;
+    }
+    return normalizeSearchText(stripMarkdown(card.question)).includes(normalizedSearchTerm);
 }
 
 function updateFolderCount(status, count, totalCount = null) {
@@ -483,13 +493,6 @@ function changeFlashcardSearch(value) {
 
 function normalizeSearchText(text) {
     return String(text ?? '').trim().toLocaleLowerCase('de');
-}
-
-function matchesFlashcardSearch(card, normalizedSearchTerm) {
-    if (!normalizedSearchTerm) {
-        return true;
-    }
-    return normalizeSearchText(card.question).includes(normalizedSearchTerm);
 }
 
 function updateFlashcardSearchSummary(isSearching, matchCount) {
